@@ -5,15 +5,19 @@
   "scripts": {
     "build": "tsc -p ./tsconfig.json",
     "start": "node dist/src/server.js",
-    "db:reset": "tsx src/resetDb.ts"
+    "db:reset": "tsx src/resetDb.ts",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
+    "supertest": "^7.3.2",
     "tsx": "^4.23.16",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "cors": "^2.8.6",
