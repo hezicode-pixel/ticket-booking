@@ -1,6 +1,6 @@
 import { z } from "zod";
 import cors from "cors";
-import express from "express";
+import express, { NextFunction, Request, Response } from "express";
 
 import { pool } from "./db.js";
 import { config } from "./config.js";
@@ -82,6 +82,16 @@ export function createApp() {
     const booking = id.success ? await getBooking(id.data) : null;
     if(!booking) throw new AppError(404, "BOOKING_NOT_FOUND", "Booking not found");
     res.json({ booking });
+  });
+
+  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    if (err instanceof AppError) {
+        res.status(err.status).json({ error: {code: err.code, message: err.message, ...err.extra} });
+        return;
+    }
+
+    console.error(err); 
+    res.status(500).json({ error: {code: "INTERNAL", message: "Unexpected server error"}});
   });
 
 

@@ -203,3 +203,21 @@ export async function getBooking(
         }))
     };
 }
+
+
+export async function expireStaleBooking(): Promise<number> {
+    const {rows} = await pool.query(
+        `SELECT id FROM bookings
+         WHERE status = 'PENDING' AND created_at < now() - ($1 || ' seconds')::interval 
+         ORDER BY created_at LIMIT 100
+        `,
+        [String(config.holdTtlSeconds)]
+    );
+    let released = 0;
+    for (const r of rows) {
+        const ok = await withTX((c) => releaseHold(c, r.id, "EXPIRED", "Reservation expired"));
+        if (ok) released++;
+    }
+
+    return released;
+}
