@@ -25,7 +25,7 @@ export function createApp() {
   app.use(cors());
   app.use(express.json());
 
-  app.get("/health", async (_req, res) => {
+  app.get("/api/health", async (_req, res) => {
     try {
       await pool.query("SELECT 1").then(() => {
         res.status(200).send("OK");
@@ -37,7 +37,7 @@ export function createApp() {
     }
   });
 
-  app.get("/tiers", async (_req, res) => {
+  app.get("/api/tiers", async (_req, res) => {
     try {
       res.set("Cache-Control", "public, max-age=1");
       res.json({ currency: "USD", tiers: await listTiers() });
@@ -47,7 +47,7 @@ export function createApp() {
     }
   });
 
-  app.post("/bookings", async (req, res) => {
+  app.post("/api/bookings", async (req, res) => {
     const key = req.header("Idempotency-Key");
     if (!key || key.length > 128) {
       throw new AppError(
@@ -77,7 +77,7 @@ export function createApp() {
     res.status(status).json({ booking, replayed });
   });
 
-  app.get("/bookings/:id", async (req, res) => {
+  app.get("/api/bookings/:id", async (req, res) => {
     const id = z.string().uuid().safeParse(req.params.id);
     const booking = id.success ? await getBooking(id.data) : null;
     if(!booking) throw new AppError(404, "BOOKING_NOT_FOUND", "Booking not found");
